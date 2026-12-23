@@ -1,126 +1,95 @@
-# vinext-starter
+<p align="center">
+  <a href="https://www.yhatepdf.site"><img src="marketing/assets/yhatepdf-launch-hero-v3.png" width="100%" alt="Why hate PDF? PDFs weren't the problem. Bad PDF tools were."></a>
+</p>
 
-A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
+<p align="center">
+  <a href="https://www.yhatepdf.site"><b>Open yHatePDF</b></a> ·
+  <a href="https://www.yhatepdf.site/tools/studio">PDF Studio</a> ·
+  <a href="https://www.yhatepdf.site/extension">Chrome extension</a> ·
+  <a href="https://ilovemd.online">iLoveMD, the twin brother</a>
+</p>
 
-## Prerequisites
+# yHatePDF
 
-- Node.js `>=22.13.0`
-- Portable: Windows, macOS, or Linux; no Bash required
-- Managed Linux: managed Linux runtime with Bash, `flock`, `curl`, `sha256sum`, and GNU `timeout`
-- Git is required only for publishing
+**PDFs weren't the problem. Bad PDF tools were.**
 
-## Sites Lifecycle
+You want to merge two files. The website wants an upload, an account, a daily limit and a watermark. For two files, bro.
 
-The Sites initializer copies the shared starter and selects managed-linux only when `SITES_MANAGED_LINUX_CONTAINER=1`; otherwise it selects portable. It saves the selection only in ignored `.sites-runtime/execution-profile.json`. Both profiles copy/configure first, then use the plugin's separate `install-dependencies.mjs` step to measure installation independently. Edit source under `app/` and follow the Sites skill for installation, preview, builds, and publishing.
+yHatePDF is 52 PDF tools that run inside your browser. Your document is never uploaded to us, because there is no server waiting for it. Open a tool, do the job, download, done.
 
-Whenever reopening or moving a checkout, run `node <plugin-root>/scripts/configure-execution-profile.mjs` before project commands. Profile changes do not alter tracked source or require reinstalling otherwise-valid dependencies; restart an existing preview to use the new selection. Do not commit or upload `.sites-runtime/`.
+- **Private:** files are read, edited and saved on your own device.
+- **Free:** no account, no watermark.
+- **Page-level control:** see the real pages, then reorder, rotate, duplicate or delete them before you export.
+- **Honest:** if a conversion can't keep something, the tool tells you before you download.
 
-This starter does not use `wrangler.jsonc`.
+## The tools
 
-`install:ci` runs `npm ci` once against the shared lockfile, disables parent-workspace discovery, and includes required dev/optional dependencies despite production/omit settings. Sharp defaults to prebuilt binaries unless explicitly configured otherwise. Do not overlap installers.
+| | |
+|---|---|
+| **Organize** | Merge, split, organize, rotate, crop, resize, reverse, duplicate, delete or extract pages, odd or even pages |
+| **Convert from PDF** | JPG, PNG, WebP, ZIP of images, text, Markdown, HTML, Word, Excel, PowerPoint |
+| **Convert to PDF** | Word, Excel, PowerPoint, HTML, Markdown, CSV |
+| **Edit** | Sign, annotate, edit, watermark, page numbers, headers and footers, flatten, grayscale, invert |
+| **Create** | Images to PDF, scan with your camera, write a new PDF |
+| **Security** | Password protect (AES-256), unlock with your password, redact, inspect or remove metadata |
+| **Utilities** | Compress, OCR, compare two PDFs, repair, extract images, remove blank pages |
 
-- **Portable:** Preserve host HOME, npm cache, registry, proxy, temporary paths, retry/concurrency settings, and lifecycle-script policy. Use `--prefer-offline --no-audit --no-fund`.
-- **Managed Linux:** Use the existing project-local HOME/cache/tmp setup and Linux install lock, tarball preflight, and timeout. Restore the image-seeded npm cache only when its lockfile hash matches; retain network fallback. Builds keep their existing timeout. These helpers are not invoked by the portable profile.
+**PDF Studio** is the one to try first. Mix pages from several files, add text, images, signatures, highlights and redactions, then export once.
 
-`scripts/sites-env.mjs` preserves the caller's HOME, npm cache, proxy, XDG, and temporary-directory configuration while defaulting Wrangler and Miniflare state to the checkout. If npm reports an unwritable cache, select a writable path with `npm_config_cache` for that install. The `dev` and `start` scripts also keep Wrangler logs inside the checkout. Generated `.sites-runtime/` and `.wrangler/` directories are disposable and ignored by Git.
+## What it can't do
 
-On portable, `npm run dev` uses `vinext dev` with HMR, starting at port 5173. Vinext records the running server in ignored `.vinext/` state, rejects an ordinary duplicate launch, and recovers stale state after a stopped process; exactly simultaneous starts can race. Pass `--port <port>` or `--hostname <host>` after `npm run dev --` when needed; keep portable previews on loopback.
+Better you hear it from me:
 
-For browser QA on managed Linux, use `sites-preview start`. The project's dev script runs Vite and accepts the supervisor's `--host 0.0.0.0 --port 4173 --strictPort` arguments. The internal browser uses `http://terminal.local:4173/`; it is not a user-facing URL. The supervisor owns the preview lifecycle. The ignored local profile survives the supervisor's cleared process environment.
+- **Office conversions carry the content, not the design.** Word and Excel files come across as text and tables, without the original layout, images or charts. PDF to PowerPoint gives you slides as pictures.
+- **OCR reads English only** for now.
+- **Signatures are visual.** They look like your sign on the page. They are not certificate-based digital signatures.
+- **Redaction turns that page into an image,** so the covered text is really gone, and the rest of that page stops being selectable too.
+- **Compression doesn't do magic.** If your file can't get smaller, it says so.
 
-The portable profile simulates ChatGPT sign-in only for loopback development requests. Visit `/signin-with-chatgpt?return_to=/` to sign in as `local_seedy` (`seedy@sites.test`, display name `Seedy`) and `/signout-with-chatgpt?return_to=/` to sign out. The development cookie preserves that identity across server restarts. Mock auth is disabled in the managed-linux profile and is not included in production builds; hosted authentication remains dispatch-owned.
+## How it works
 
-The Worker uses `vinext/server/fetch-handler`, including Vinext's config-aware image handling. After building, `npm start` runs that Worker locally through Wrangler on `127.0.0.1`, sharing `.wrangler/state` with dev preview and local D1 migrations; it does not deploy the site or simulate sign-in. Use the URL printed by the server. Pass `npm start -- --port <port>` to select a different built-preview port.
+| Job | Done by |
+|---|---|
+| Reading and previewing pages | [PDF.js](https://mozilla.github.io/pdf.js/) |
+| Building and editing PDFs | [pdf-lib](https://pdf-lib.js.org/) |
+| Encrypting and unlocking | [qpdf](https://qpdf.sourceforge.io/), compiled to WebAssembly |
+| OCR | [Tesseract.js](https://tesseract.projectnaptha.com/) |
+| Word, Excel, PowerPoint | docx, mammoth, ExcelJS, PptxGenJS |
+| The app itself | Next.js, React, TypeScript, Tailwind |
 
-Local previews use Miniflare's placeholder `Request.cf` metadata without a network lookup. Set `CLOUDFLARE_CF_FETCH_ENABLED=true` to opt into fetching preview metadata; this setting does not change hosted request metadata.
+Want to check the privacy claim? Open your browser's network tab, run any tool, and look for your file. You won't find it. The only thing that goes out is a Google Analytics page visit.
 
-Local tool usage metrics are disabled by default. Set `WRANGLER_SEND_METRICS=true` to opt in.
+## Run it yourself
 
-## Included Shape
+You need Node 22.13 or newer.
 
-- edit site code under `app/`
-- `app/chatgpt-auth.ts` provides optional dispatch-owned ChatGPT sign-in helpers
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/index.ts` reads the D1 binding from the Cloudflare Worker environment
-- `db/schema.ts` starts intentionally empty
-- `@cloudflare/workers-types` provides Worker types; `cloudflare-env.d.ts` declares optional `DB`/`BUCKET` bindings—update these declarations if binding names change
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
-
-The user ID is stable for the same user on the same Site and different across Sites. Use it as the durable user key; use email and name for display or contact purposes.
-
-SIWC-authenticated workspace sites may also receive `oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty `name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by `oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+git clone https://github.com/ChawlaBhai/yHatePdf.git
+cd yHatePdf
+npm ci
+npm run dev
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+Then open http://localhost:5173.
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs optional or required ChatGPT sign-in:
+Where things live:
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use the returned `userId` as the stable user key for user-owned records; do not use email as a durable identifier.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send anonymous visitors through Sign in with ChatGPT.
-- In a Server Component, start sign-in with `<a href={chatGPTSignInPath(returnTo)} target="_top">`. The auth helper module is server-only; do not import it into a Client Component.
-- Do not use `fetch`, XHR, a client-side router, or a framework link that can prefetch the sign-in route. SIWC must start as a top-level navigation.
-- Never request the AuthAPI authorization endpoint directly. The dispatch-owned `/signin-with-chatgpt` route must start the SIWC flow.
-- Use `chatGPTSignOutPath(returnTo)` for browser sign-out links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the OAuth cookies, and identity header injection. Do not implement app routes for those reserved paths. Routes that do not import and call the helper remain anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the Sites hosting platform's access policy controls for workspace-wide restrictions, or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Local D1 migrations
-
-For a D1-backed local preview, generate SQL with `npm run db:generate`. Build once through the Sites skill's build entrypoint (or `npm run build` for standalone use) to generate `dist/server/wrangler.json`, rebuilding if bindings change. From the project root, apply each pending migration in order:
-
-```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_example.sql
+```
+app/                    pages, one route per tool at /tools/<id>
+components/             the workspaces: PDF tools, Studio, scan, signature, security
+lib/tool-registry.ts    the list of all 52 tools
+lib/pdf-client.ts       the PDF work itself
+extension/              the Chrome extension
 ```
 
-Replace the filename with the pending migration and `DB` with your D1 binding name if different. Use `.wrangler/state`, not `.wrangler/state/v3`; Wrangler adds the versioned directories. Do not replay migrations already applied locally. This updates only the preview database; publishing applies production migrations separately.
+## Chrome extension
 
-## Diagnostic Commands
+It opens any tool from your toolbar, or PDF Studio with `Alt+Shift+Y`. It asks only for the context menu and storage permissions, so it can't read your tabs or history. To install it by hand, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the `extension` folder.
 
-- `npm run install:ci`: perform the one locked dependency install
-- `npm run dev`: start the Vite/Vinext development server
-- `npm run build`: build the deployable Sites artifact
-- `npm run start`: preview the built Worker locally with D1/R2 support
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+## Found a bug?
 
-When using the Sites plugin, follow its skill instructions for installation, builds, and publishing. These npm commands remain available for standalone use.
+[Open an issue](https://github.com/ChawlaBhai/yHatePdf/issues) with the tool's name and what went wrong. Please don't attach private documents.
 
-The portable build runs Vinext directly without a host `timeout` command. The managed-linux build uses `scripts/build-verified.sh` and its existing `SITES_BUILD_TIMEOUT` setting.
+---
 
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+Built by [Sahaj Chawla](https://sahaj.1way.dev), who genuinely hated PDFs. If it saved you some time, [buy me a chai](https://www.buymeacoffee.com/13sahajchawla).
