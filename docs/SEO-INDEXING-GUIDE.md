@@ -21,11 +21,7 @@ If a custom domain is attached later, replace that value with its canonical HTTP
 
 Do not guess old DNS values: Vercel's Domains screen is the source of truth for the records attached to this project.
 
-## 3. Processed counter: zero-service model
-
-Like iLoveMD, yHatePDF uses no counter database or tracking endpoint. Every browser calculates the same public baseline from the launch timestamp and advances it once every ten minutes. A supported source document that successfully loads into a workspace adds its count only in that browser, such as `4` for four PDFs loaded to merge. No source file, filename, page content, preview, account, browser ID, or analytics event is sent.
-
-## 4. Turn on Google Analytics
+## 3. Turn on Google Analytics
 
 1. Create a Google Analytics 4 property and a Web data stream for `https://yhatepdf.site`.
 2. Copy its Measurement ID, which looks like `G-XXXXXXXXXX`.
@@ -34,7 +30,7 @@ Like iLoveMD, yHatePDF uses no counter database or tracking endpoint. Every brow
 
 The GA script is intentionally absent until that environment variable exists. It has no access to selected PDF files, previews, names, or output contents. Review your local consent and privacy-law obligations before enabling analytics for audiences that require consent.
 
-## 5. Ask Google to crawl it
+## 4. Ask Google to crawl it
 
 1. Create a property in [Google Search Console](https://search.google.com/search-console/).
 2. Verify the Vercel domain through DNS (best for a domain property) or use Search Console’s supported URL-prefix verification.
@@ -43,11 +39,11 @@ The GA script is intentionally absent until that environment variable exists. It
 
 Indexing is decided by search engines; a sitemap requests discovery, not a ranking guarantee.
 
-## 6. Check social cards
+## 5. Check social cards
 
 After deployment, test a public URL in the [X Card Validator](https://cards-dev.twitter.com/validator) and send it to a WhatsApp test chat. Both use the deployed Open Graph image at `/opengraph-image`. Cache refresh timing is controlled by each platform.
 
-## 7. Ongoing launch loop
+## 6. Ongoing launch loop
 
 - Keep descriptions specific to the actual tool behavior.
 - Add useful, original tool help and examples as features mature.

@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, Command, Globe2, Menu, Moon, Search, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import { categories, tools } from "@/lib/tool-registry";
-import { processedCount, processedEvent } from "@/lib/processed-counter";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,7 +15,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [palette, setPalette] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [query, setQuery] = useState("");
-  const [processed, setProcessed] = useState(0);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -24,18 +22,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       setHydrated(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
-  useEffect(() => {
-    const sync = () => setProcessed(processedCount());
-    const record = (event: Event) => {
-      const detail = event instanceof CustomEvent ? event.detail : null;
-      if (detail && typeof detail === "object" && "count" in detail && typeof detail.count === "number") setProcessed(detail.count);
-      else sync();
-    };
-    sync();
-    const timer = window.setInterval(sync, 30_000);
-    window.addEventListener(processedEvent, record);
-    return () => { window.clearInterval(timer); window.removeEventListener(processedEvent, record); };
   }, []);
   useEffect(() => {
     if (!hydrated) return;
@@ -59,7 +45,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return <div className="site-shell">
     <header className="site-header">
-      <div className="utility-bar"><span><b>• 100% IN-BROWSER</b><span className="utility-extra"> PRIVATE PDF TOOLS FOR EVERYDAY DOCUMENT WORK</span></span><span>PROCESSED: <b className="processed-count">{processed.toLocaleString("en-US")}</b></span></div>
+      <div className="utility-bar"><span><b>• 100% IN-BROWSER</b><span className="utility-extra"> PRIVATE PDF TOOLS FOR EVERYDAY DOCUMENT WORK</span></span><span>FREE · NO ACCOUNT · NO WATERMARK</span></div>
       <div className="nav-wrap">
         <Link href="/" className="logo-link" aria-label="yHatePDF home"><BrandMark /></Link>
         <nav className="main-nav" aria-label="Main navigation">
@@ -93,7 +79,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div><strong>— 02 WORKSPACES</strong><Link href="/tools/studio">PDF Studio<ArrowUpRight size={13}/></Link><Link href="/extension">Chrome Extension<ArrowUpRight size={13}/></Link><Link href="/#tools">All 50+ tools<ArrowUpRight size={13}/></Link><Link href="/tools/sign">Sign PDF<ArrowUpRight size={13}/></Link><Link href="/tools/compress">Compress PDF<ArrowUpRight size={13}/></Link></div>
         <div><strong>— 03 PROJECT</strong><Link href="/about">About yHatePDF<ArrowUpRight size={13} /></Link><Link href="/privacy">Privacy Policy<ArrowUpRight size={13} /></Link><Link href="/terms">Terms & Conditions<ArrowUpRight size={13} /></Link><a href="https://ilovemd.online" target="_blank" rel="noopener noreferrer">iLoveMD.online<ArrowUpRight size={13} /></a><span>Local processing. No account.</span></div>
       </div>
-      <div className="footer-bottom"><span>© 2026 yHatePDF.online</span><span>PROCESSED: <b className="processed-count">{processed.toLocaleString("en-US")}</b> · PDFs were never the problem. Bad PDF tools were.</span></div>
+      <div className="footer-bottom"><span>© 2026 yHatePDF</span><span>PDFs were never the problem. Bad PDF tools were.</span></div>
     </footer>
     {palette && <div className="palette-backdrop" onMouseDown={() => setPalette(false)}><section className="palette-dialog" role="dialog" aria-modal="true" aria-label="Find a PDF tool" onMouseDown={(event) => event.stopPropagation()}><div className="palette-input"><Search size={19} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && found[0]) navigate(found[0].route); }} placeholder="Search tools: combine, password, pages…" /><button onClick={() => setPalette(false)} aria-label="Close tool search"><X size={18} /></button></div><div className="palette-results"><p>PDF TOOLS · {found.length} RESULTS</p>{found.map((tool) => { const Icon = tool.icon; return <button key={tool.id} onClick={() => navigate(tool.route)}><span className={`palette-icon ${categories[tool.category].color}`}><Icon size={18} /></span><span><b>{tool.name}</b><small>{tool.description}</small></span><em>{tool.status === "ready" ? "READY" : "IN RESEARCH"}</em></button>; })}</div><div className="palette-bottom"><span>↑↓ Browse · ↵ Open · Esc Close</span><span>{pathname === "/" ? "Home" : pathname}</span></div></section></div>}
   </div>;

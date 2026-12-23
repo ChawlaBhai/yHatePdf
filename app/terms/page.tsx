@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 export const metadata: Metadata = { title:"Terms & Conditions", description:"Terms for using yHatePDF's local-first PDF tools and Chrome extension.", alternates: { canonical: "/terms" } };
 const sections=[
-  ["1. Acceptance","By using yHatePDF.online, its downloadable extension kit, or its browser-based tools, you agree to these terms. If you do not agree, do not use the service."],
+  ["1. Acceptance","By using yHatePDF, its downloadable extension kit, or its browser-based tools, you agree to these terms. If you do not agree, do not use the service."],
   ["2. Permitted Use","You may use yHatePDF for lawful personal, academic, and commercial document tasks. You may not use the service to violate rights, bypass access controls, distribute malware, attack the website, or process material you are not authorized to handle."],
   ["3. Your Documents","You retain ownership and responsibility for your files and outputs. You are responsible for checking page order, text, signatures, redactions, conversions, and other changes before relying on or distributing an exported file."],
   ["4. Electronic Signatures","The current signing tools place a visible signature mark. They do not issue a cryptographic certificate or independently verify identity. Whether a visible or electronic signature is legally sufficient depends on your jurisdiction and use case."],
