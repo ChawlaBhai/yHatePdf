@@ -4,7 +4,7 @@
 
 The landing page introduces the project and lists tools by category. Every registry entry has its own `/tools/<id>` route. The header, utility strip, pixel-heart logo, monochrome borders, typography (Space Grotesk, JetBrains Mono, Playfair Display), editorial hero, and dark mode follow the iLoveMD visual system. The PDF processing architecture is separate.
 
-`lib/tool-registry.ts` is the source of truth for names, routes, categories, input types, and readiness. It contains 52 entries: 45 implemented routes and seven explicitly marked research pages. Research pages do not request files. A ready route describes its actual fidelity and limitations; it is not a guarantee of lossless Office round-trips, cryptographic signing, OCR, or redaction.
+`lib/tool-registry.ts` is the source of truth for names, routes, categories, input types, and readiness. It contains 52 entries, all with a working route. Every route describes its actual fidelity and limitations, and conversions that cannot keep something say so before export.
 
 ## Local processing
 
@@ -18,7 +18,7 @@ Output names encode the operation, up to two source stems, and a detail such as 
 
 Ready: merge, split, organize, rotate, delete/extract/reverse/duplicate/odd/even pages, crop, resize, compress, JPG/PNG/WebP/ZIP page export, PDF text/Markdown/HTML extraction, images/camera photos/CSV/Markdown/text/semantic HTML to PDF, page numbers, watermark, headers/footers, flatten, grayscale, invert, metadata inspection/removal, typed/drawn *visual* signatures, text/highlight annotations, sampled PDF comparison, reviewable white blank-page detection, embedded raster image extraction, and a multi-action Studio. The Office routes export editable PDF text to DOCX, reflow DOCX text/tables into PDF, export PDF text rows to XLSX, render XLSX cell data into PDF tables, and export PDF pages as image-backed PPTX slides. They do not preserve every source style or support all content classes; each route names its fidelity limit.
 
-In research: PowerPoint-to-PDF rendering, editing existing PDF text/content, password encryption/decryption, permanent redaction, OCR, and damaged-file repair. These must not be presented as functional until independently validated. Permanent redaction and password removal need stronger correctness and safety guarantees than a cosmetic overlay or `ignoreEncryption` flag. Camera capture uses the browser's `capture="environment"` file input where supported; it is not an OCR scanner or automatic perspective correction. HTML-to-PDF only renders an allowlisted semantic subset; scripts, CSS, images, and external assets are removed before preview and conversion.
+Also ready: PowerPoint text to PDF, AES-256 protection and unlocking with the correct password (qpdf compiled to WebAssembly), redaction that flattens the affected pages, English OCR with a searchable text layer (Tesseract.js), and structural repair of readable files. Unlocking always needs the password; repair cannot recover data that is no longer in the file. Camera capture uses the browser's `capture="environment"` file input where supported; OCR is a separate step. HTML-to-PDF only renders an allowlisted semantic subset; scripts, CSS, images, and external assets are removed before preview and conversion.
 
 ## Browser smoke checks
 
